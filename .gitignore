@@ -24,3 +24,6 @@ klayout/lna_core_parts_viafix_filled.gds
 
 # Renders (regenerate with lvs/render_fix.py)
 renders/
+
+# full-chip layout, regenerate with klayout/make_lna_top.py -- not part of the submission
+klayout/lna_top.gds
