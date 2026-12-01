@@ -30,68 +30,68 @@ project:
 pins:
   # ---- west (left) edge, bottom to top ----
   - name: vss_l_1
-    io_type: ground
+    io_type: analog
 
   - name: deemb_2r
     io_type: analog
 
   - name: vss_l_2
-    io_type: ground
+    io_type: analog
 
   - name: deemb_r
     io_type: analog
 
   - name: vss_l_3
-    io_type: ground
+    io_type: analog
 
   - name: deemb_0p5r
     io_type: analog
 
   - name: vss_l_4
-    io_type: ground
+    io_type: analog
 
   - name: rf_in_pad
     io_type: analog
 
   - name: vss_l_5
-    io_type: ground
+    io_type: analog
 
   - name: deemb_s
     io_type: analog
 
   - name: vss_l_6
-    io_type: ground
+    io_type: analog
 
   # ---- north (top) edge, left to right ----
   - name: vbias_cg
     io_type: analog
 
-  - name: vdd_t_1
+  - name: vss_0
+    io_type: ground
+
+  - name: vdd_t_2
     io_type: power
 
   - name: vbias_cs
     io_type: analog
 
-  - name: vdd_t_2
-    io_type: power
-
   - name: vbias_cas
     io_type: analog
 
   - name: vss_t_7
-    io_type: ground
+    io_type: analog
 
   - name: rf_out_pad
     io_type: analog
 
   - name: vss_t_8
-    io_type: ground
+    io_type: analog
 
   - name: deemb_o
     io_type: analog
 
   - name: vss_t_9
-    io_type: ground
+    io_type: analog
 
-  - name: vdd_t_3
-    io_type: power
+  - name: vdd_t_3_open
+    io_type: analog
