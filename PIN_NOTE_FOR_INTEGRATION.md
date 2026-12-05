@@ -1,7 +1,7 @@
 # Note for integration (Mitch Bailey): please keep pin names and pin structure
 
 Project: A38 The Silent Owl, GF180MCU Wide-Band LNA
-Layout: `klayout/lna_core_parts_filled.gds`, top cell `lna_core_parts` (1110 x 1110 um)
+Layout: `klayout/lna_core_parts.gds`, top cell `lna_core_parts` (1110 x 1110 um)
 LVS: `lvs_config.json` (Magic + Netgen `run_full_lvs`): circuits match uniquely, 28 devices / 22 nets
 
 ## Request
