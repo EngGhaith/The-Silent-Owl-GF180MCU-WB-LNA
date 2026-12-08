@@ -139,6 +139,21 @@ Magic reads the coil cells with a few "Unknown layer/datatype" warnings for `151
 `201/0` + `202/0` (openEMS simulation ports). These are marker layers with no manufacturable geometry, so
 nothing that DRC would check is skipped.
 
+### The supply cell is flat
+
+`lna_core_supply` used to be 1713 placements of `PG_PLAIN*` tiles, and the cells behind them were 5296 of the
+5709 cells in the block — enough to give the chip integrator trouble. `klayout/flatten_supply.py` flattens
+them into the cell, which leaves **412**. The geometry is untouched: a top-cell XOR against the tiled version
+is empty on all 15 drawn layers, the bounding box is the same, and all 31 port labels keep their layer, string
+and position. The file grows from 36.2 MB to 49.9 MB, which is the price of losing the cell reuse.
+
+The script can also `--merge` each layer into single polygons (metal1 and metal2 become one polygon each).
+That is off by default. The merged file is geometrically identical and passes LVS, but KLayout's **deep** mode
+then reports one `M2.2b` ("space to wide metal2") violation that flat mode does not see, and whose second edge
+(x = 117.86) is not drawn metal2 at all — it belongs to the `wide_m` layer the rule derives by sizing. Cutting
+the merged polygons into trapezoids does not help, so it is not the 2000-vertex polygons: any re-partition of
+that metal provokes it. Since the sign-off deck runs deep, the shipped file keeps the drawn rectangles.
+
 ## 4. Schematic changes (`xschem/`)
 
 - `lna_core_cg.sch` (C3) and `lna_core_cs.sch` (C_CAS): the symbol rotation from "Updated MiM Caps" was reverted to `2 1`. Netlist: `C3 vss net1`, `C_CAS vss vbias_cas`. This matches the layout, where the M5 top plate is on vss.
