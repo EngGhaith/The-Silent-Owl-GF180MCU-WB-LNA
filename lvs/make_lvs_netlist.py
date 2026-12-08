@@ -2,14 +2,17 @@
 """xschem netlist of xschem/lna_core_parts.sch (coils from the "lvsrm" .lib sections) -> netgen reference for the
 Magic/Netgen run_full_lvs flow (device names as Magic extracts them with extra_be_checks/tech/gf180mcuD).
 usage: make_lvs_netlist.py raw.spice out.spice [--nfet05=nfet_06v0]
-  - nfet_05v0 -> nfet_06v0 (the Magic tech ignores the 5V marker 112/1 and extracts every thick-oxide nFET as 06v0)
+  - nfet_05v0 is kept as drawn. Up to open_pdks 1.0.455 the Magic tech ignored the 5V marker 112/1 and extracted
+    every thick-oxide nFET as nfet_06v0, so this script renamed them to match; since 1.0.588 the tech splits
+    hvnfet (no 112/1) from mvnfet (with 112/1) and extracts ours as nfet_05v0, which is what the schematic says.
+    --nfet05=nfet_06v0 restores the old behaviour for an older tech.
   - cap_mim_2f0fF -> cap_mim_2f0_m4m5_noshield, W/L snapped to the 10 nm drawing grid
   - rm1..rm4 / tm11k from the lvsrm sections -> subcircuit calls with r_width / r_length
   - ideal L and ideal (loss) R removed"""
 import re, sys
 
 raw, out = sys.argv[1], sys.argv[2]
-NFET05 = "nfet_06v0"
+NFET05 = "nfet_05v0"
 for a in sys.argv[3:]:
     if a.startswith("--nfet05="):
         NFET05 = a.split("=", 1)[1]
