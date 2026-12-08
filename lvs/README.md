@@ -1,6 +1,6 @@
 # LVS of `lna_core_parts` with the Chipathon integration flow
 
-This folder runs LVS of `klayout/lna_core_parts_filled.gds` (top cell `lna_core_parts`) the same way the Chipathon 2026
+This folder runs LVS of `klayout/lna_core_parts.gds` (top cell `lna_core_parts`) the same way the Chipathon 2026
 integration checked the September tapeout: **Magic extraction + Netgen**, driven by `lvs_config.json`.
 
 ## 1. Reference scripts (used for the previous tapeout)
@@ -33,7 +33,7 @@ The `lvs_config.json` in the repo root needs these settings:
 | `TOP_SOURCE` / `TOP_LAYOUT` | `lna_core_parts` | top cell in both netlist and GDS |
 | `LVS_SPICE_FILES` | `$UPRJ_ROOT/xschem/lna_core_parts_lvs.spice` | reference netlist; **must be regenerated from the current schematic** (`lvs/make_lvs_netlist.py`, called by `run_lvs.sh`). The previous file was from 2026-11-08 and had no coils and no DEEMB structures |
 | `LVS_VERILOG_FILES` | `[""]` | analog only |
-| `LAYOUT_FILE` | `$UPRJ_ROOT/klayout/lna_core_parts_filled.gds` | the signoff layout: COMP/poly2 dummy fill, clean on both DRC decks including density. `klayout/lna_core_parts.gds` is the same layout unfilled (clean except the density rules) |
+| `LAYOUT_FILE` | `$UPRJ_ROOT/klayout/lna_core_parts.gds` | the sign-off layout, **unfilled**: [sscs-chipathon-2026#202](https://github.com/sscs-ose/sscs-chipathon-2026/issues/202) asks projects to leave dummy layers to chip level, so the fill was dropped and `IND_MK`/`OTP_MK` keep-out markers ship instead. `klayout/lna_core_parts_filled.gds` is the older filled variant, kept for reference only |
 
 What `lvs/make_lvs_netlist.py` does to the xschem netlist, so that the names match what Magic extracts:
 - `nfet_05v0` is kept as drawn. It used to be renamed to `nfet_06v0`: up to open_pdks `1.0.455` the Magic tech ignored the 5 V marker (112/1) and extracted every thick-oxide nFET as `nfet_06v0`, so the reference netlist had to say the same. Since `1.0.588` the tech splits `hvnfet` (no 112/1) from `mvnfet` (with 112/1) and extracts ours as `nfet_05v0`, which is what the schematic draws — our four MV devices are L = 0.6 um with V5_XTOR over every gate, and 0.6 um is the 5 V minimum (the 6 V minimum is 0.7 um, and the KLayout pcell silently widens L to 0.7 um if you ask for a 6 V device). Three files carry that: `lvs/extra_be_checks/tech/gf180mcuD/gf180mcuD.tech` (bumped to the PDK's `1.0.588-62-g1689ac3`), `gf180mcuD_setup.tcl` (`nfet_05v0`/`pfet_05v0` added to the parallel-merge device list, else the 192 extracted fingers never merge to 4), and `make_lvs_netlist.py` (`--nfet05=nfet_06v0` restores the old behaviour for an older tech). This is what the Chipathon chip-level LVS flagged in [#218](https://github.com/sscs-ose/sscs-chipathon-2026/issues/218): it runs the newer tech, so our block was the only A38 cell to fail, on the device name alone.
@@ -143,16 +143,39 @@ nothing that DRC would check is skipped.
 
 `lna_core_supply` used to be 1713 placements of `PG_PLAIN*` tiles, and the cells behind them were 5296 of the
 5709 cells in the block — enough to give the chip integrator trouble. `klayout/flatten_supply.py` flattens
-them into the cell, which leaves **412**. The geometry is untouched: a top-cell XOR against the tiled version
-is empty on all 15 drawn layers, the bounding box is the same, and all 31 port labels keep their layer, string
-and position. The file grows from 36.2 MB to 49.9 MB, which is the price of losing the cell reuse.
+them into the cell, which leaves **412**. Apart from the one slot repair below, the geometry is untouched: a
+top-cell XOR against the tiled version is empty on all 15 drawn layers, the bounding box is the same, and all
+31 port labels keep their layer, string and position. The file grows from 36.2 MB to 47.4 MB, which is the
+price of losing the cell reuse.
 
-The script can also `--merge` each layer into single polygons (metal1 and metal2 become one polygon each).
-That is off by default. The merged file is geometrically identical and passes LVS, but KLayout's **deep** mode
-then reports one `M2.2b` ("space to wide metal2") violation that flat mode does not see, and whose second edge
-(x = 117.86) is not drawn metal2 at all — it belongs to the `wide_m` layer the rule derives by sizing. Cutting
-the merged polygons into trapezoids does not help, so it is not the 2000-vertex polygons: any re-partition of
-that metal provokes it. Since the sign-off deck runs deep, the shipped file keeps the drawn rectangles.
+`--merge` additionally unions each layer, so the straps become single polygons — metal1 and metal2 one each,
+metal5 two, nplus 12 — and that is what ships. Via and contact cuts stay separate, as they must; they are
+389 648 of the 399 095 polygons, which is why merging only takes the shape count from 436 033 to 399 095.
+
+Merging on its own costs exactly one DRC violation, and always the same one:
+
+| supply metal stored as | KLayout DRC deep | flat |
+|---|---:|---:|
+| PG tiles, hierarchical | 0 | 0 |
+| PG tiles, flattened | 0 | 0 |
+| merged into maximal polygons | 1 | 0 |
+| merged, 8191-vertex (unsplit) | 1 | — |
+| merged, cut to simple / h- / v-trapezoids | 1 | — |
+| **merged + the slot repair** | **0** | **0** |
+
+`M2.2b` is "space to wide metal2 ≥ 0.3 µm", and it does not compare metal to metal — it compares metal2
+against `wide_m`, which the deck derives by opening metal2 by 5 µm. In the first supply slot row below the
+north pad band there is a 2 × 2 µm slot at `(116,783)-(118,785)` in `lna_core_supply`'s frame, top cell
+`(164,1094)-(166,1096)`. `wide_m` ends 0.14 µm short of that slot's right wall because KLayout chamfers
+corners when it sizes, so the rule pairs our drawn wall at x = 118 against a *computed* edge at x = 117.86.
+
+Those are not two edges of our metal, which is why no re-partitioning merges them: five different partitions
+all report the byte-identical edge pair and only the drawn rectangles report nothing. What clears it is
+closing the near-miss, keeping the slot rectangular — `flatten_supply.py` moves that one slot's right wall
+onto x = 117.86 so the two edges become collinear and `without_touching_edges` drops the pair. It is 0.28 µm²
+of metal2 added to one slot of the 892 in the cell; filling the slot or widening it by 0.5 µm also works, and
+this is the smallest of the three. The script asserts the slot is where it expects and allows that strip and
+nothing else through its before/after XOR.
 
 ## 4. Schematic changes (`xschem/`)
 

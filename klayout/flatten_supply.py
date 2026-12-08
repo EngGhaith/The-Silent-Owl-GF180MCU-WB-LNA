@@ -7,25 +7,39 @@ one conductor) but it is a lot of cells for an integrator to carry through a
 chip assembly. Flattening them into `lna_core_supply` leaves 412.
 
 --merge additionally unions each layer, which turns the straps into single
-polygons (metal1 and metal2 one each, metal5 two). It is **off by default**,
-and that is a deliberate choice rather than caution:
+polygons (metal1 and metal2 one each, metal5 two), and applies the one slot
+repair described below. Merging on its own produces exactly one DRC
+violation, always at the same place:
 
     supply metal stored as          KLayout DRC deep   flat
     PG tiles, hierarchical                 0             0
     PG tiles, flattened                    0             0
     merged into maximal polygons           1             0
-    merged, then cut to trapezoids         1             -
+    merged, 8191-vertex (unsplit)          1             -
+    merged, cut to simple trapezoids       1             -
+    merged, cut to h-trapezoids            1             -
+    merged, cut to v-trapezoids            1             -
+    merged + REPAIR                        0             0
 
-The merged file draws one `M2.2b` ("space to wide metal2") violation in deep
-mode that flat mode does not see, on geometry that is provably identical --
-a top-cell XOR against the hierarchical file is empty on all 15 layers, and
-the second edge of the reported pair (x = 117.86) is not drawn metal2 at all,
-it belongs to the derived `wide_m` layer the rule builds by sizing. So it is
-a deep-mode artifact, not a defect; but the sign-off deck runs deep, and the
-integrator's will too, so the shipped file keeps the drawn rectangles.
-Cutting the merged polygons into trapezoids does not help, so it is not the
-2000-vertex polygons or their pinch points -- any re-partition of that metal
-provokes it. LVS passes either way (28 devices / 22 nets, match uniquely).
+`M2.2b` is "space to wide metal2 >= 0.3 um", and it does not compare metal
+to metal: it compares metal2 against `wide_m`, which the deck derives by
+opening metal2 by 5 um. In the first supply slot row below the north pad
+band there is a 2 x 2 um slot at (116,783)-(118,785) in this cell's frame
+(top cell (164,1094)-(166,1096)). `wide_m` ends 0.14 um short of that slot's
+right wall, because KLayout chamfers corners when it sizes -- so the rule
+pairs our drawn slot wall at x = 118 against a computed edge at x = 117.86.
+
+The two are therefore not two edges of our metal and no re-partitioning can
+merge them: five different partitions of the merged metal all report the
+byte-identical edge pair, and only the drawn overlapping rectangles report
+nothing. What removes it is closing the 0.14 um near-miss in the geometry,
+keeping the slot rectangular: REPAIR moves that one slot's right wall onto
+x = 117.86 so the two edges become collinear and `without_touching_edges`
+drops the pair. That is 0.28 um2 of metal2 added, to one slot of the 892
+2 x 2 um slots in this cell. Filling the slot outright, or widening it by
+0.5 um, also clears the rule; this is the smallest of the three.
+
+LVS passes with or without any of it (28 devices / 22 nets, match uniquely).
 
 Two things the first version of this script got wrong, both worth keeping in
 mind when editing it:
@@ -54,6 +68,15 @@ MERGE = "--merge" in sys.argv
 # under ~4000 points (8 bytes each) or the record overflows 0x8000 and readers
 # have to guess at it. KLayout splits above this on write.
 MAX_VERTEX = 4000
+
+# The slot repair, in this cell's frame. SLOT is the 2 x 2 um opening as drawn;
+# REPAIR_STRIP is the 0.14 x 2 um sliver of metal2 added along its right wall so
+# that wall lands on x = 117.86, collinear with the wide_m edge. See the module
+# docstring. Both are asserted below, so if the supply geometry ever moves this
+# fails loudly instead of silently patching the wrong place.
+REPAIR_LAYER = (36, 0)
+SLOT = (116.0, 783.0, 118.0, 785.0)
+REPAIR_STRIP = (117.86, 783.0, 118.0, 785.0)
 
 
 def texts_of(cell, ly):
@@ -94,6 +117,10 @@ bbox_before = sup.dbbox()
 sup.flatten(-1, True)
 flat_shapes = sum(sup.shapes(li).size() for li in ly.layer_indexes())
 
+U = lambda v: int(round(v / ly.dbu))
+box = lambda t: kdb.Region(kdb.Box(U(t[0]), U(t[1]), U(t[2]), U(t[3])))
+
+repaired = False
 after = {}
 for li in ly.layer_indexes():
     r = kdb.Region(sup.shapes(li))
@@ -101,17 +128,34 @@ for li in ly.layer_indexes():
         continue
     if MERGE:
         r.merge()
+        if (ly.get_info(li).layer, ly.get_info(li).datatype) == REPAIR_LAYER:
+            if (r & box(SLOT)).count():
+                raise SystemExit("the slot at %s is not open on %d/%d -- geometry moved, "
+                                 "re-derive the repair" % (SLOT, REPAIR_LAYER[0], REPAIR_LAYER[1]))
+            r += box(REPAIR_STRIP)
+            r.merge()
+            if (r & box(REPAIR_STRIP)).area() != box(REPAIR_STRIP).area():
+                raise SystemExit("the repair strip did not take")
+            repaired = True
         doomed = [s for s in sup.shapes(li).each() if not s.is_text()]
         for s in doomed:
             sup.shapes(li).erase(s)
         sup.shapes(li).insert(r)
     after[str(ly.get_info(li))] = r
+if MERGE and not repaired:
+    raise SystemExit("layer %d/%d not found -- the slot repair was not applied"
+                     % (REPAIR_LAYER[0], REPAIR_LAYER[1]))
 
+REPAIR_KEY = "%d/%d" % REPAIR_LAYER
 bad = []
 for key in sorted(set(before) | set(after)):
     a = before.get(key, kdb.Region())
     b = after.get(key, kdb.Region())
     x = a ^ b
+    if MERGE and key == REPAIR_KEY:
+        # the repair strip is the one difference this script is allowed to make;
+        # XOR-ing it back out must leave nothing
+        x = x ^ box(REPAIR_STRIP)
     if x.count():
         bad.append((key, x.count(), x.area() * ly.dbu * ly.dbu))
 
@@ -152,7 +196,11 @@ if bad or ref_texts != new_texts:
     for key, n, a in bad:
         print("  LAYER CHANGED: %s  %d polygons, %.6f um2" % (key, n, a))
     raise SystemExit("geometry or labels changed -- not written")
-print("  XOR before/after            empty on all %d layers" % len(set(before) | set(after)))
+print("  XOR before/after            empty on all %d layers%s"
+      % (len(set(before) | set(after)),
+         " (apart from the %g x %g um repair strip on %s)"
+         % (REPAIR_STRIP[2] - REPAIR_STRIP[0], REPAIR_STRIP[3] - REPAIR_STRIP[1], REPAIR_KEY)
+         if MERGE else ""))
 
 ly.write(OUT, w)
 print("wrote %s" % OUT)
