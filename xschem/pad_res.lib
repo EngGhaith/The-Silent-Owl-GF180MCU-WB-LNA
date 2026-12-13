@@ -1,0 +1,51 @@
+* Pad metal resistors -- LVS-only, for sscs-chipathon-2026#73.
+* One subcircuit per pad type; all of that pad's resistors sit between the
+* same two nodes, p1 = pad, p2 = the net behind it. The fingers of a pad are
+* one net (EXTRACT_TYPE=analog connects top labels by name), so the
+* resistors are genuinely in parallel, matching the drawn layout.
+* Same pattern as the coils: see xschem/L1_model.lib, section lvsrm.
+.lib lvsrm
+.SUBCKT PAD_RES_VSS p1 p2
+R1  p1 p2 rm2    W=19.58u  L=1u
+R2  p1 p2 rm2    W=19.58u  L=1u
+.ENDS PAD_RES_VSS
+
+.SUBCKT PAD_RES_VSS0 p1 p2
+R1  p1 p2 rm2    W=22.1u   L=1u
+R2  p1 p2 rm2    W=22.1u   L=1u
+R3  p1 p2 rm2    W=9.5u    L=1u
+R4  p1 p2 rm2    W=9.5u    L=1u
+.ENDS PAD_RES_VSS0
+
+.SUBCKT PAD_RES_VDDT2 p1 p2
+R1  p1 p2 rm3    W=10.25u  L=1u
+R2  p1 p2 rm3    W=10.25u  L=1u
+R3  p1 p2 rm3    W=10.25u  L=1u
+R4  p1 p2 rm3    W=10.25u  L=1u
+R5  p1 p2 tm11k  W=10.25u  L=1u
+R6  p1 p2 tm11k  W=10.25u  L=1u
+R7  p1 p2 tm11k  W=10.25u  L=1u
+R8  p1 p2 tm11k  W=10.25u  L=1u
+R9  p1 p2 rm3    W=9.5u    L=1u
+R10 p1 p2 rm3    W=9.5u    L=1u
+R11 p1 p2 tm11k  W=9.5u    L=1u
+R12 p1 p2 tm11k  W=9.5u    L=1u
+.ENDS PAD_RES_VDDT2
+
+.SUBCKT PAD_RES_OPEN p1 p2
+R1  p1 p2 rm2    W=19.58u  L=1u
+R2  p1 p2 rm2    W=19.58u  L=1u
+.ENDS PAD_RES_OPEN
+
+.SUBCKT PAD_RES_RF p1 p2
+R1  p1 p2 tm11k  W=10u     L=1u
+.ENDS PAD_RES_RF
+
+.SUBCKT PAD_RES_BIAS p1 p2
+R1  p1 p2 rm3    W=2u      L=1u
+.ENDS PAD_RES_BIAS
+
+.SUBCKT PAD_RES_DEEMB p1 p2
+R1  p1 p2 rm3    W=1.62u   L=1.62u
+.ENDS PAD_RES_DEEMB
+.endl lvsrm

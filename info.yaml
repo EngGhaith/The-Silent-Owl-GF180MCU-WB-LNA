@@ -13,9 +13,12 @@ project:
   gf_def_ready: false           # Set true only after GF padframe/DEF preparation is verified
   ws_def_ready: false           # Set true only after Wafer Space padframe/DEF preparation is verified
   drc_ready: true               # klayout/lna_core_parts.gds: KLayout deck, 0 violations over 757 rules
-  lvs_ready: true               # same GDS vs xschem/lna_core_parts_lvs.spice: 28 devices / 22 nets,
-                                # match uniquely. The four MV nFETs are nfet_05v0 on both sides, as
-                                # the schematic draws them: L = 0.6 um with V5_XTOR over every gate.
+  lvs_ready: true               # same GDS vs xschem/lna_core_parts_lvs.spice: 51 devices / 40 nets /
+                                # 24 pins, match uniquely. The four MV nFETs are nfet_05v0 on both
+                                # sides, as the schematic draws them: L = 0.6 um with V5_XTOR over
+                                # every gate. Needs EXTRACT_TYPE "analog" (set in lvs_config.json):
+                                # each pad is drawn as several fingers carrying the same label, and
+                                # only "extract unique notopports" joins them into one net.
   export_control: "docs/Export_Control_GF_Rev8.2.pdf"   # Required export control document
 
 
@@ -26,8 +29,14 @@ project:
 #
 # vss_l_1..6 and vss_t_7..9 are the 9 ground pads of the net vss, vdd_t_1..3 the 3 supply pads
 # of the net vdd (l = west edge, t = north edge; the ground pads are numbered continuously
-# around the two edges). open_dummy_lvs is an LVS-only label on the open end of the open
-# structure (no pad), so it is not listed.
+# around the two edges).
+#
+# Every pad reaches the core through metal resistors (sscs-chipathon-2026#73), modelled in
+# xschem/pad_res.lib. That makes the pad and the net behind it two distinct nodes, so the
+# LVS interface has 24 pins: these 22 pads plus two LVS-only nodes with no pad of their own,
+# open_dummy_lvs (the far end of the open de-embedding structure) and vdd_open_lvs (the core
+# side of the deliberately unconnected vdd_t_3_open pad). Neither is listed here.
+# vdd and vss are net labels, not pins: the block is supplied only through its pads.
 
 pins:
   # ---- west (left) edge, bottom to top ----

@@ -22,8 +22,6 @@ L 7 130 20 150 20 {}
 L 7 130 0 150 0 {}
 L 7 130 -20 150 -20 {}
 L 7 -30 70 -30 90 {}
-B 5 -2.5 -92.5 2.5 -87.5 {name=vdd dir=inout}
-B 5 -2.5 87.5 2.5 92.5 {name=vss dir=inout}
 B 5 -152.5 17.5 -147.5 22.5 {name=vbias_cg dir=inout}
 B 5 -152.5 37.5 -147.5 42.5 {name=vbias_cs dir=inout}
 B 5 -152.5 57.5 -147.5 62.5 {name=vbias_cas dir=inout}
@@ -58,3 +56,16 @@ T {deemb_r} 120 13.5 0 1 0.2 0.2 {}
 T {deemb_2r} 120 33.5 0 1 0.2 0.2 {}
 T {deemb_0p5r} 120 53.5 0 1 0.2 0.2 {}
 T {open_dummy_lvs} -23.5 60 1 1 0.2 0.2 {}
+B 5 -152.5 107.5 -147.5 112.5 {name=vss_l_1 dir=inout}
+B 5 -152.5 127.5 -147.5 132.5 {name=vss_l_2 dir=inout}
+B 5 -152.5 147.5 -147.5 152.5 {name=vss_l_3 dir=inout}
+B 5 -152.5 167.5 -147.5 172.5 {name=vss_l_4 dir=inout}
+B 5 -152.5 187.5 -147.5 192.5 {name=vss_l_5 dir=inout}
+B 5 -152.5 207.5 -147.5 212.5 {name=vss_l_6 dir=inout}
+B 5 -152.5 227.5 -147.5 232.5 {name=vss_t_7 dir=inout}
+B 5 -152.5 247.5 -147.5 252.5 {name=vss_t_8 dir=inout}
+B 5 -152.5 267.5 -147.5 272.5 {name=vss_t_9 dir=inout}
+B 5 -152.5 287.5 -147.5 292.5 {name=vss_0 dir=inout}
+B 5 -152.5 307.5 -147.5 312.5 {name=vdd_t_2 dir=inout}
+B 5 -152.5 327.5 -147.5 332.5 {name=vdd_t_3_open dir=inout}
+B 5 -152.5 347.5 -147.5 352.5 {name=vdd_open_lvs dir=inout}

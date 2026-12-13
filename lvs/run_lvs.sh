@@ -29,8 +29,11 @@ done
 
 if [ $NETLIST = yes ]; then
     echo "netlisting xschem/lna_core_parts.sch ..."
+    # Judge the netlist, not xschem's exit code: with -q it returns 10 while
+    # writing a perfectly good netlist (same bytes as without -q, which returns 0).
     (cd "$ROOT/xschem" && xschem -q -x -n -s -o "$WORK" --netlist_filename lna_core_parts_xschem.spice lna_core_parts.sch \
-        >/dev/null 2>&1) || { echo "xschem netlisting failed"; exit 2; }
+        >/dev/null 2>&1)
+    [ -s "$WORK/lna_core_parts_xschem.spice" ] || { echo "xschem netlisting failed"; exit 2; }
     python3 "$ROOT/lvs/make_lvs_netlist.py" "$WORK/lna_core_parts_xschem.spice" "$ROOT/xschem/lna_core_parts_lvs.spice" || exit 2
 fi
 

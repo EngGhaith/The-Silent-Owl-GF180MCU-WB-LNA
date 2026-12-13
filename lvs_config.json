@@ -5,6 +5,7 @@
 	],
 	"TOP_SOURCE": "lna_core_parts",
 	"TOP_LAYOUT": "$TOP_SOURCE",
+	"EXTRACT_TYPE": "analog",
 	"EXTRACT_FLATGLOB": [
 		""
 	],
