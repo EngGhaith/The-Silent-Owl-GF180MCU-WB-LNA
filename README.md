@@ -8,18 +8,34 @@ Branch: `main` — the Chipathon 2026 submission.
 
 | | path | notes |
 |---|---|---|
-| **Sign-off GDS (filled)** | [`klayout/lna_core_parts_filled.gds`](klayout/lna_core_parts_filled.gds) | top cell `lna_core_parts`, 1110 × 1110 µm. COMP + poly2 dummy fill, **no metal fill**. This is the file to hand to integration. |
-| GDS (unfilled) | [`klayout/lna_core_parts.gds`](klayout/lna_core_parts.gds) | same layout without the dummy fill. Clean on every rule except the three density rules the fill exists to satisfy (`DCF.1a`, `DCF.1b`, `PL.8`) — per Chipathon issue #202 density fill may be left to chip-level integration, so both variants are kept. |
+| **Sign-off GDS** | [`klayout/lna_core_parts.gds`](klayout/lna_core_parts.gds) | top cell `lna_core_parts`, 1110 × 1110 µm. **This is the file to hand to integration**, and the one [`lvs_config.json`](lvs_config.json) points at. Shipped **unfilled**: per Chipathon issue #202 projects ship without dummy fill and the top level adds it, so this file carries `IND_MK` (151/5) and `OTP_MK` (173/5) fill keep-out markers instead. |
 | **Sign-off schematic (LVS top)** | [`xschem/lna_core_parts.sch`](xschem/lna_core_parts.sch) | top cell `lna_core_parts`; hierarchy: `lna_core_input_match`, `lna_core_cg`, `lna_core_cs`, `lna_core_output_match` |
+| Pad resistor models | [`xschem/pad_res.lib`](xschem/pad_res.lib) | one subcircuit per pad type, pulled in by `.lib ... lvsrm`; the 45 pad metal resistors that break each pad away from the core net |
 | LVS reference netlist | [`xschem/lna_core_parts_lvs.spice`](xschem/lna_core_parts_lvs.spice) | generated from the schematic above by `lvs/make_lvs_netlist.py` (called by `lvs/run_lvs.sh`); regenerate it after any schematic change |
-| LVS configuration | [`lvs_config.json`](lvs_config.json) | `TOP_SOURCE`/`TOP_LAYOUT` = `lna_core_parts`, `LAYOUT_FILE` = the filled GDS, `LVS_SPICE_FILES` = the netlist above |
+| LVS configuration | [`lvs_config.json`](lvs_config.json) | `TOP_SOURCE`/`TOP_LAYOUT` = `lna_core_parts`, `LAYOUT_FILE` = the sign-off GDS above, `LVS_SPICE_FILES` = the netlist above, `EXTRACT_TYPE` left at the default |
+| ~~GDS (filled)~~ | ~~`klayout/lna_core_parts_filled.gds`~~ | **Stale — do not use.** Last rebuilt 2026-12-02 (`9ba2c77`), before the PG flatten, the supply merge, the #73 layer moves and the pad resistors. It still has 5709 cells, the on-air `1002/0` pin text, no `PR_bndry`/`Metal2_Label` remap and none of the pad resistors. Kept only for reference. |
 
-Verification status of both GDS variants (see [`lvs/README.md`](lvs/README.md) for how to reproduce):
+Verification status of the sign-off GDS (see [`lvs/README.md`](lvs/README.md) for how to reproduce):
 
-| | KLayout DRC | Magic DRC | LVS |
-|---|---|---|---|
-| `lna_core_parts_filled.gds` | 0 violations | 0 violations | match uniquely — 28 devices / 22 nets |
-| `lna_core_parts.gds` | 0 violations | 0 violations | match uniquely — 28 devices / 22 nets |
+| check | result |
+|---|---|
+| KLayout DRC | 0 violations over 757 rules, empty report. Run with the `density` and `dummy_comp` decks excluded, since this block ships unfilled — see the note below. |
+| Magic DRC | 0 violations |
+| LVS | match uniquely — 51 devices / 40 nets / 24 pins |
+
+Reproduced on a fresh clone of `main`, full extraction; `lna_core_parts_lvs.spice` regenerates
+byte-identical from the schematic.
+
+With the `density` and `dummy_comp` decks included, KLayout DRC reports exactly the fill rules the
+chip-level fill exists to satisfy — `DCF.1a` ×11, `DCF.1b` and `PL.8` (dummy COMP and dummy poly2
+density) — and nothing else: no spacing, enclosure, antenna or connectivity rule fires. That count is
+unchanged from before the pad resistors were added.
+
+**`EXTRACT_TYPE` is left at the default.** Each pad's fingers are strapped together by a single
+metal2 polygon, so a pad is one net whichever way magic is run; LVS passes both with
+`EXTRACT_TYPE` = `analog` (`extract unique notopports`) and with it empty (`extract unique`),
+giving the same 24-pin interface and no `_uq<N>` names. Chip-level integration does not override
+the extract type, so nothing here depends on it.
 
 Both GDS files are written **without KLayout PCell/library context information** (`Store PCell and library
 context information` off, i.e. `SaveLayoutOptions.write_context_info = False`). Every cell is a static cell,

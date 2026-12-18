@@ -16,9 +16,9 @@ project:
   lvs_ready: true               # same GDS vs xschem/lna_core_parts_lvs.spice: 51 devices / 40 nets /
                                 # 24 pins, match uniquely. The four MV nFETs are nfet_05v0 on both
                                 # sides, as the schematic draws them: L = 0.6 um with V5_XTOR over
-                                # every gate. Needs EXTRACT_TYPE "analog" (set in lvs_config.json):
-                                # each pad is drawn as several fingers carrying the same label, and
-                                # only "extract unique notopports" joins them into one net.
+                                # every gate. Passes in both magic extraction modes -- each pad's
+                                # fingers are strapped together by one metal2 polygon, so the default
+                                # "extract unique" needs no help from EXTRACT_TYPE "analog".
   export_control: "docs/Export_Control_GF_Rev8.2.pdf"   # Required export control document
 
 
@@ -31,8 +31,10 @@ project:
 # of the net vdd (l = west edge, t = north edge; the ground pads are numbered continuously
 # around the two edges).
 #
-# Every pad reaches the core through metal resistors (sscs-chipathon-2026#73), modelled in
-# xschem/pad_res.lib. That makes the pad and the net behind it two distinct nodes, so the
+# Every pad reaches the core through metal resistors (sscs-chipathon-2026#73) -- 45 of them,
+# modelled in xschem/pad_res.lib. Each pad's fingers are strapped together by a single metal2
+# polygon, so one pad is one net on both sides of its resistor. That makes the pad and the net
+# behind it two distinct nodes, so the
 # LVS interface has 24 pins: these 22 pads plus two LVS-only nodes with no pad of their own,
 # open_dummy_lvs (the far end of the open de-embedding structure) and vdd_open_lvs (the core
 # side of the deliberately unconnected vdd_t_3_open pad). Neither is listed here.

@@ -79,13 +79,38 @@ All of these are applied by `lvs/apply_lvs_layout_fixes.py` (re-runnable on a fr
 
 | | KLayout DRC (`decks=all`) | Magic DRC | LVS |
 |---|---|---|---|
-| `klayout/lna_core_parts.gds` | 16 violations: `DCF.1a` x14, `DCF.1b`, `PL.8` -- **density only** | 0 | PASS, 28 devices / 22 nets |
-| `klayout/lna_core_parts_filled.gds` | **0** | **0** | PASS, 28 devices / 22 nets |
+| `klayout/lna_core_parts.gds` (sign-off) | 13 violations: `DCF.1a` x11, `DCF.1b`, `PL.8` -- **density only**; **0** with the `density` and `dummy_comp` decks excluded (757 rules) | 0 | PASS, 51 devices / 40 nets / 24 pins -- **in both extraction modes** |
+| `klayout/lna_core_parts_filled.gds` | stale, not re-verified | -- | -- |
 
-Filled densities: COMP 26.197 % (`DCF.1b` >= 25 %), poly2 18.377 % (`PL.8` >= 14 %), metal 50.8-56.1 %
-unchanged -- **no metal fill**. The unfilled file's only failures are the three rules that fill exists to
-satisfy; per Chipathon issue #202 density fill may also be left to chip-level integration, so both variants
-are kept.
+The sign-off file's only failures are the rules that fill exists to satisfy; per Chipathon issue #202
+density fill is left to chip-level integration, and `IND_MK` (151/5) / `OTP_MK` (173/5) keep-out markers
+ship instead. The same 13 appear on the commit before the pad resistors, so that count is not a regression.
+
+`lna_core_parts_filled.gds` was last rebuilt on 2026-12-02 (`9ba2c77`) and has since fallen behind by the
+PG flatten, the supply merge, the #73 layer moves and the pad resistors. Do not hand it to integration.
+For the record, when it was current: COMP 26.197 % (`DCF.1b` >= 25 %), poly2 18.377 % (`PL.8` >= 14 %),
+metal 50.8-56.1 % unchanged -- **no metal fill**.
+
+`EXTRACT_TYPE` is left at the default in `lvs_config.json`. Each pad's fingers are strapped together by
+a single metal2 polygon, so a pad is one net however magic is run. Verified on the sign-off GDS both ways:
+
+| `EXTRACT_TYPE` | magic | result |
+|---|---|---|
+| `""` (default) | `extract unique` -- "top ports unique (digital)" | PASS, 51 devices / 40 nets / 24 pins |
+| `analog` | `extract unique notopports` -- "top ports connected by name" | PASS, 51 devices / 40 nets / 24 pins |
+
+Same pin list both ways and no `_uq<N>` names in either extracted netlist. This matters because
+chip-level integration does not override the extract type, so the block must match in the default mode.
+Before the fingers were strapped it only matched in `analog`.
+
+The 24 pins are the 22 DEF pads plus `open_dummy_lvs` and `vdd_open_lvs`; `vdd` and `vss` are net labels,
+not pins, since the block is supplied only through its pads via the 45 pad resistors in
+`xschem/pad_res.lib`. The extracted top cell holds exactly those 45, device-for-device; the other 9
+extracted resistors are pre-existing core devices in child cells.
+
+Note when reading the GDS into Magic: `IND_MK` (151/5) and `OTP_MK` (173/5) have no magic layer, so
+`gds read` reports "Unknown layer/datatype in boundary" for them and drops them. They are KLayout
+fill keep-out markers only -- nothing in the Magic DRC or extraction depends on them.
 
 ## DRC (results: `lvs/check_results.txt`; KLayout and Magic DRC are both clean)
 

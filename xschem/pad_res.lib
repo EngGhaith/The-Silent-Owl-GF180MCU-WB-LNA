@@ -33,8 +33,10 @@ R12 p1 p2 tm11k  W=9.5u    L=1u
 .ENDS PAD_RES_VDDT2
 
 .SUBCKT PAD_RES_OPEN p1 p2
-R1  p1 p2 rm2    W=19.58u  L=1u
-R2  p1 p2 rm2    W=19.58u  L=1u
+* vdd_t_3_open is the deliberately unconnected supply pad. Its two 19.58 um
+* resistors were replaced by one 44.32 um device once the pad fingers were
+* strapped together with a single metal2 polygon (sscs-chipathon-2026#73).
+R1  p1 p2 rm2    W=44.32u  L=1u
 .ENDS PAD_RES_OPEN
 
 .SUBCKT PAD_RES_RF p1 p2
