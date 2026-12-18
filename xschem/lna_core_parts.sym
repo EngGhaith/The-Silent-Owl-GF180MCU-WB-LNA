@@ -67,5 +67,3 @@ B 5 -152.5 247.5 -147.5 252.5 {name=vss_t_8 dir=inout}
 B 5 -152.5 267.5 -147.5 272.5 {name=vss_t_9 dir=inout}
 B 5 -152.5 287.5 -147.5 292.5 {name=vss_0 dir=inout}
 B 5 -152.5 307.5 -147.5 312.5 {name=vdd_t_2 dir=inout}
-B 5 -152.5 327.5 -147.5 332.5 {name=vdd_t_3_open dir=inout}
-B 5 -152.5 347.5 -147.5 352.5 {name=vdd_open_lvs dir=inout}

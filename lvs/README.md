@@ -79,7 +79,7 @@ All of these are applied by `lvs/apply_lvs_layout_fixes.py` (re-runnable on a fr
 
 | | KLayout DRC (`decks=all`) | Magic DRC | LVS |
 |---|---|---|---|
-| `klayout/lna_core_parts.gds` (sign-off) | 13 violations: `DCF.1a` x11, `DCF.1b`, `PL.8` -- **density only**; **0** with the `density` and `dummy_comp` decks excluded (757 rules) | 0 | PASS, 51 devices / 40 nets / 24 pins -- **in both extraction modes** |
+| `klayout/lna_core_parts.gds` (sign-off) | 13 violations: `DCF.1a` x11, `DCF.1b`, `PL.8` -- **density only**; **0** with the `density` and `dummy_comp` decks excluded (757 rules) | 0 | PASS, 50 devices / 38 nets / 22 pins -- **in both extraction modes** |
 | `klayout/lna_core_parts_filled.gds` | stale, not re-verified | -- | -- |
 
 The sign-off file's only failures are the rules that fill exists to satisfy; per Chipathon issue #202
@@ -96,17 +96,22 @@ a single metal2 polygon, so a pad is one net however magic is run. Verified on t
 
 | `EXTRACT_TYPE` | magic | result |
 |---|---|---|
-| `""` (default) | `extract unique` -- "top ports unique (digital)" | PASS, 51 devices / 40 nets / 24 pins |
-| `analog` | `extract unique notopports` -- "top ports connected by name" | PASS, 51 devices / 40 nets / 24 pins |
+| `""` (default) | `extract unique` -- "top ports unique (digital)" | PASS, 50 devices / 38 nets / 22 pins |
+| `analog` | `extract unique notopports` -- "top ports connected by name" | PASS, 50 devices / 38 nets / 22 pins |
 
 Same pin list both ways and no `_uq<N>` names in either extracted netlist. This matters because
 chip-level integration does not override the extract type, so the block must match in the default mode.
 Before the fingers were strapped it only matched in `analog`.
 
-The 24 pins are the 22 DEF pads plus `open_dummy_lvs` and `vdd_open_lvs`; `vdd` and `vss` are net labels,
-not pins, since the block is supplied only through its pads via the 45 pad resistors in
-`xschem/pad_res.lib`. The extracted top cell holds exactly those 45, device-for-device; the other 9
-extracted resistors are pre-existing core devices in child cells.
+The 22 pins are the 21 pads plus `open_dummy_lvs`; `vdd` and `vss` are net labels, not pins, since the
+block is supplied only through its pads via the 44 pad resistors in `xschem/pad_res.lib`. The extracted
+top cell holds exactly those 44, device-for-device; the other 9 extracted resistors are pre-existing
+core devices in child cells.
+
+`vdd_t_3_open`, the deliberately unconnected second supply pad, was removed entirely -- pad metal,
+metal resistor and labels -- along with its LVS-only companion node `vdd_open_lvs`. The block now has
+no metal at that location, so a DEF regenerated from `info.yaml` will carry 21 pads where the current
+`A38_A.def` has 22.
 
 Note when reading the GDS into Magic: `IND_MK` (151/5) and `OTP_MK` (173/5) have no magic layer, so
 `gds read` reports "Unknown layer/datatype in boundary" for them and drops them. They are KLayout

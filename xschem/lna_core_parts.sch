@@ -147,9 +147,6 @@ C {lab_pin.sym} 2500 -1640 0 1 {name=lvss_0_c sig_type=std_logic lab=vss}
 C {PAD_RES_VDDT2.sym} 2400 -1800 0 0 {name=xvdd_t_2}
 C {lab_pin.sym} 2300 -1800 0 0 {name=lvdd_t_2_p sig_type=std_logic lab=vdd_t_2}
 C {lab_pin.sym} 2500 -1800 0 1 {name=lvdd_t_2_c sig_type=std_logic lab=vdd}
-C {PAD_RES_OPEN.sym} 2400 -1960 0 0 {name=xvdd_t_3_open}
-C {lab_pin.sym} 2300 -1960 0 0 {name=lvdd_t_3_open_p sig_type=std_logic lab=vdd_t_3_open}
-C {lab_pin.sym} 2500 -1960 0 1 {name=lvdd_t_3_open_c sig_type=std_logic lab=vdd_open_lvs}
 C {PAD_RES_RF.sym} 2400 -2120 0 0 {name=xrf_in_pad}
 C {lab_pin.sym} 2300 -2120 0 0 {name=lrf_in_pad_p sig_type=std_logic lab=rf_in_pad}
 C {lab_pin.sym} 2500 -2120 0 1 {name=lrf_in_pad_c sig_type=std_logic lab=rf_in_core}
@@ -191,8 +188,6 @@ C {iopin.sym} 3000 -760 0 0 {name=ppvss_t_8 lab=vss_t_8}
 C {iopin.sym} 3000 -840 0 0 {name=ppvss_t_9 lab=vss_t_9}
 C {iopin.sym} 3000 -920 0 0 {name=ppvss_0 lab=vss_0}
 C {iopin.sym} 3000 -1000 0 0 {name=ppvdd_t_2 lab=vdd_t_2}
-C {iopin.sym} 3000 -1080 0 0 {name=ppvdd_t_3_open lab=vdd_t_3_open}
-C {iopin.sym} 3000 -1960 0 0 {name=ppvdd_open_lvs lab=vdd_open_lvs}
 C {iopin.sym} 3600 -200 0 0 {name=pprf_in_pad lab=rf_in_pad}
 C {iopin.sym} 3600 -280 0 0 {name=pprf_out_pad lab=rf_out_pad}
 C {iopin.sym} 3600 -360 0 0 {name=ppdeemb_o lab=deemb_o}
