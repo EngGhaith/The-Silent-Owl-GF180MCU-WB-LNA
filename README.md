@@ -21,7 +21,7 @@ Verification status of the sign-off GDS (see [`lvs/README.md`](lvs/README.md) fo
 |---|---|
 | KLayout DRC | 0 violations over 757 rules, empty report. Run with the `density` and `dummy_comp` decks excluded, since this block ships unfilled — see the note below. |
 | Magic DRC | 0 violations |
-| LVS | match uniquely — 50 devices / 38 nets / 22 pins, in both magic extraction modes |
+| LVS | match uniquely — 50 devices / 38 nets / 21 pins, in both magic extraction modes |
 
 Reproduced on a fresh clone of `main`, full extraction; `lna_core_parts_lvs.spice` regenerates
 byte-identical from the schematic.
@@ -34,10 +34,12 @@ unchanged from before the pad resistors were added.
 **`EXTRACT_TYPE` is left at the default.** Each pad's fingers are strapped together by a single
 metal2 polygon, so a pad is one net whichever way magic is run; LVS passes both with
 `EXTRACT_TYPE` = `analog` (`extract unique notopports`) and with it empty (`extract unique`),
-giving the same 22-pin interface and no `_uq<N>` names. Chip-level integration does not override
+giving the same 21-pin interface and no `_uq<N>` names. Chip-level integration does not override
 the extract type, so nothing here depends on it.
 
-The 22 pins are the 21 pads plus `open_dummy_lvs`. `vdd_t_3_open`, the deliberately unconnected
+The 21 pins are exactly the 21 pads. `open_dummy_lvs` — the open far end of the `deemb_o` feed
+resistor — was a pin only because it carried a label in the top cell; that label is gone and the
+schematic marks the node with a `no_connect` symbol. `vdd_t_3_open`, the deliberately unconnected
 second supply pad, was removed entirely — pad metal, metal resistor and labels — together with its
 LVS-only companion node `vdd_open_lvs`, so **a DEF regenerated from `info.yaml` will have 21 pads
 where the current `A38_A.def` has 22**.

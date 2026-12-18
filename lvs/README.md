@@ -79,7 +79,7 @@ All of these are applied by `lvs/apply_lvs_layout_fixes.py` (re-runnable on a fr
 
 | | KLayout DRC (`decks=all`) | Magic DRC | LVS |
 |---|---|---|---|
-| `klayout/lna_core_parts.gds` (sign-off) | 13 violations: `DCF.1a` x11, `DCF.1b`, `PL.8` -- **density only**; **0** with the `density` and `dummy_comp` decks excluded (757 rules) | 0 | PASS, 50 devices / 38 nets / 22 pins -- **in both extraction modes** |
+| `klayout/lna_core_parts.gds` (sign-off) | 13 violations: `DCF.1a` x11, `DCF.1b`, `PL.8` -- **density only**; **0** with the `density` and `dummy_comp` decks excluded (757 rules) | 0 | PASS, 50 devices / 38 nets / 21 pins -- **in both extraction modes** |
 | `klayout/lna_core_parts_filled.gds` | stale, not re-verified | -- | -- |
 
 The sign-off file's only failures are the rules that fill exists to satisfy; per Chipathon issue #202
@@ -96,14 +96,14 @@ a single metal2 polygon, so a pad is one net however magic is run. Verified on t
 
 | `EXTRACT_TYPE` | magic | result |
 |---|---|---|
-| `""` (default) | `extract unique` -- "top ports unique (digital)" | PASS, 50 devices / 38 nets / 22 pins |
-| `analog` | `extract unique notopports` -- "top ports connected by name" | PASS, 50 devices / 38 nets / 22 pins |
+| `""` (default) | `extract unique` -- "top ports unique (digital)" | PASS, 50 devices / 38 nets / 21 pins |
+| `analog` | `extract unique notopports` -- "top ports connected by name" | PASS, 50 devices / 38 nets / 21 pins |
 
 Same pin list both ways and no `_uq<N>` names in either extracted netlist. This matters because
 chip-level integration does not override the extract type, so the block must match in the default mode.
 Before the fingers were strapped it only matched in `analog`.
 
-The 22 pins are the 21 pads plus `open_dummy_lvs`; `vdd` and `vss` are net labels, not pins, since the
+The 21 pins are exactly the 21 pads; `vdd` and `vss` are net labels, not pins, since the
 block is supplied only through its pads via the 44 pad resistors in `xschem/pad_res.lib`. The extracted
 top cell holds exactly those 44, device-for-device; the other 9 extracted resistors are pre-existing
 core devices in child cells.

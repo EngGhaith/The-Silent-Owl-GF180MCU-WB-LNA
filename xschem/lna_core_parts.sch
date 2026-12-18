@@ -98,7 +98,7 @@ C {lab_pin.sym} 780 -600 2 1 {name=p28 lab=deemb_s_core}
 C {lab_pin.sym} 1150 -600 2 0 {name=p29 lab=deemb_2r_core}
 C {lab_pin.sym} 1150 -680 2 0 {name=p30 lab=deemb_0p5r_core}
 C {lab_pin.sym} 1150 -760 2 0 {name=p31 lab=deemb_r_core}
-C {iopin.sym} 780 -720 2 1 {name=p32 lab=open_dummy_lvs}
+C {noconn.sym} 780 -720 2 1 {name=l1}
 C {code_shown.sym} -2000 -2000 0 0 {name=LVS_MODELS only_toplevel=true
 format="tcleval( @value )"
 value="

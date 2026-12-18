@@ -14,7 +14,7 @@ project:
   ws_def_ready: false           # Set true only after Wafer Space padframe/DEF preparation is verified
   drc_ready: true               # klayout/lna_core_parts.gds: KLayout deck, 0 violations over 757 rules
   lvs_ready: true               # same GDS vs xschem/lna_core_parts_lvs.spice: 50 devices / 38 nets /
-                                # 22 pins, match uniquely. The four MV nFETs are nfet_05v0 on both
+                                # 21 pins, match uniquely. The four MV nFETs are nfet_05v0 on both
                                 # sides, as the schematic draws them: L = 0.6 um with V5_XTOR over
                                 # every gate. Passes in both magic extraction modes -- each pad's
                                 # fingers are strapped together by one metal2 polygon, so the default
@@ -39,9 +39,12 @@ project:
 # Every pad reaches the core through metal resistors (sscs-chipathon-2026#73) -- 44 of them,
 # modelled in xschem/pad_res.lib. Each pad's fingers are strapped together by a single metal2
 # polygon, so one pad is one net on both sides of its resistor. That makes the pad and the net
-# behind it two distinct nodes, so the LVS interface has 22 pins: these 21 pads plus
-# open_dummy_lvs, the far end of the open de-embedding structure, which has no pad of its own
-# and is not listed here.
+# behind it two distinct nodes, so the LVS interface is exactly these 21 pads.
+#
+# open_dummy_lvs, the far end of the open de-embedding structure, used to be a 22nd pin. It is
+# a real node but not a pad, and it was only a pin because it carried a label in the top cell.
+# That label is gone (the copy inside the Open cell stays, naming the net without creating a
+# port) and the schematic marks the node with a no_connect symbol instead.
 # vdd and vss are net labels, not pins: the block is supplied only through its pads.
 
 pins:

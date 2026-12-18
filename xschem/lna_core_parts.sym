@@ -37,8 +37,6 @@ B 5 147.5 37.5 152.5 42.5 {name=deemb_2r
 dir=inout}
 B 5 147.5 57.5 152.5 62.5 {name=deemb_0p5r
 dir=inout}
-B 5 -32.5 87.5 -27.5 92.5 {name=open_dummy_lvs
-dir=inout}
 P 4 5 130 -70 -130 -70 -130 70 130 70 130 -70 {}
 P 4 1 200 40 {}
 T {@symname} 39 74 0 0 0.3 0.3 {}
@@ -55,7 +53,6 @@ T {deemb_s} 120 -6.5 0 1 0.2 0.2 {}
 T {deemb_r} 120 13.5 0 1 0.2 0.2 {}
 T {deemb_2r} 120 33.5 0 1 0.2 0.2 {}
 T {deemb_0p5r} 120 53.5 0 1 0.2 0.2 {}
-T {open_dummy_lvs} -23.5 60 1 1 0.2 0.2 {}
 B 5 -152.5 107.5 -147.5 112.5 {name=vss_l_1 dir=inout}
 B 5 -152.5 127.5 -147.5 132.5 {name=vss_l_2 dir=inout}
 B 5 -152.5 147.5 -147.5 152.5 {name=vss_l_3 dir=inout}
